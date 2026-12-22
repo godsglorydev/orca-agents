@@ -11,14 +11,13 @@ WORKDIR /src
 COPY package.json ./
 RUN npm install -g "$(node -p "require('./package.json').packageManager.split('+')[0]")"
 COPY . .
-ARG SOURCE_COMMIT
-ENV ORCA_BUILD_SOURCE_COMMIT="$SOURCE_COMMIT"
-RUN node --input-type=module -e "import {resolveBuildSourceCommit} from './config/scripts/build-identity/build-source-commit.mjs'; resolveBuildSourceCommit()" || \
-    { echo 'Enable Advanced > Build > Source commit availability > Available during build in Coolify, or pass --build-arg SOURCE_COMMIT=<full SHA>.' >&2; exit 1; }
 RUN pnpm install --frozen-lockfile --ignore-scripts && pnpm rebuild bun && pnpm run build:packages
 RUN pnpm -C mobile install --frozen-lockfile && pnpm run build:mobile-web
-RUN pnpm run build:orcad && cp out/runtimes/node-*/bin/node /tmp/orca-node
-RUN pnpm run build:web
+ARG SOURCE_COMMIT
+RUN ORCA_CONTAINER_BUILD=1 ORCA_BUILD_SOURCE_COMMIT="$SOURCE_COMMIT" pnpm run build:orcad \
+    && cp out/runtimes/node-*/bin/node /tmp/orca-node
+# Web skill links target stablyai/orca, so pin the upstream revision of the bundled skills.
+RUN ORCA_BUILD_SOURCE_COMMIT=a51d6e5e6ec77147cbb9ee293ab82c342f8c80a7 pnpm run build:web
 
 FROM node:24-bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends \

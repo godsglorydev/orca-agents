@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { build } from 'esbuild'
@@ -65,12 +66,21 @@ export async function buildOrcadNodeJavaScript(outDir) {
   const result = await buildOrcadEntry(join(outDir, ORCAD_SERVER_ENTRY_FILENAME))
   const cliResult = await buildOrcadCli(join(outDir, ORCAD_CLI_ENTRY_FILENAME))
   const { version: cliVersion } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
-  // Why commit: the stamp keys one serve-supervisor snapshot per build.
+  // Keep supervisor snapshots distinct even when the container builder omits Git metadata.
+  const revision = process.env.ORCA_BUILD_SOURCE_COMMIT ?? ''
+  const useBundleHash = process.env.ORCA_CONTAINER_BUILD === '1' && !/^[0-9a-f]{40}$/.test(revision)
   const cliPackage = {
     type: 'commonjs',
     private: true,
     version: cliVersion,
-    commit: resolveBuildSourceCommit()
+    ...(useBundleHash
+      ? {
+          bundleSha256: createHash('sha256')
+            .update(readFileSync(join(outDir, ORCAD_SERVER_ENTRY_FILENAME)))
+            .update(readFileSync(join(outDir, ORCAD_CLI_ENTRY_FILENAME)))
+            .digest('hex')
+        }
+      : { commit: resolveBuildSourceCommit() })
   }
   writeFileSync(join(outDir, ORCAD_CLI_PACKAGE_FILENAME), `${JSON.stringify(cliPackage)}\n`)
   const launcherResult = await buildOrcadLauncher(join(outDir, ORCAD_LAUNCHER_FILENAME))
