@@ -14,8 +14,7 @@ COPY . .
 RUN pnpm install --frozen-lockfile --ignore-scripts && pnpm rebuild bun && pnpm run build:packages
 RUN pnpm -C mobile install --frozen-lockfile && pnpm run build:mobile-web
 ARG SOURCE_COMMIT
-RUN ORCA_CONTAINER_BUILD=1 ORCA_BUILD_SOURCE_COMMIT="$SOURCE_COMMIT" pnpm run build:orcad \
-    && cp out/runtimes/node-*/bin/node /tmp/orca-node
+RUN ORCA_CONTAINER_BUILD=1 ORCA_BUILD_SOURCE_COMMIT="$SOURCE_COMMIT" pnpm run build:orcad
 # Web skill links target stablyai/orca, so pin the upstream revision of the bundled skills.
 RUN ORCA_BUILD_SOURCE_COMMIT=a51d6e5e6ec77147cbb9ee293ab82c342f8c80a7 pnpm run build:web
 
@@ -23,10 +22,13 @@ FROM node:24-bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates curl git openssh-client procps ripgrep tini \
     && rm -rf /var/lib/apt/lists/*
-COPY --from=build /tmp/orca-node /usr/local/bin/orca-node
 COPY --from=build /src/out/orcad /opt/orca/server
+COPY --from=build /src/out/runtimes /opt/orca/runtimes
 COPY --from=build /src/out/web /opt/orca/web
-RUN printf '%s\n' '#!/bin/sh' 'exec orca-node /opt/orca/server/out/cli/index.js "$@"' > /usr/local/bin/orca \
+RUN runtime="/opt/orca/runtimes/node-$(cat /opt/orca/server/.runtime-node)/bin/node" \
+    && test -x "$runtime" \
+    && ln -s "$runtime" /usr/local/bin/orca-node \
+    && printf '%s\n' '#!/bin/sh' 'exec orca-node /opt/orca/server/out/cli/index.js "$@"' > /usr/local/bin/orca \
     && printf '%s\n' '#!/bin/sh' 'exec orca-node /opt/orca/server/orcad-server.js --bind 0.0.0.0 --port 6768 --no-pairing --web-client-root /opt/orca/web' > /usr/local/bin/orca-web \
     && chmod 755 /usr/local/bin/orca /usr/local/bin/orca-web
 ENV HOME=/home/node ORCA_BACKGROUND_LAUNCH=1 \
