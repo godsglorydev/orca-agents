@@ -1,0 +1,14 @@
+.git
+**/node_modules
+**/.env
+**/.env.*
+**/.npmrc
+**/*.pem
+**/*.key
+**/.ssh
+**/.cache
+**/.build
+**/target
+out
+dist
+coverage
