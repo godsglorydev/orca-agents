@@ -15,14 +15,16 @@ La imagen compila el servidor Node, el cliente web y los recursos móviles del m
 | Build Pack                                    | `Dockerfile`                                  |
 | Base Directory                                | `/`                                           |
 | Dockerfile Location                           | `/config/docker/coolify/Dockerfile`           |
+| Advanced → Build → Source commit availability | **Available during build**                    |
 | Domains                                       | `https://orca.tudominio.com`                  |
 | Ports Exposes                                 | `6768`                                        |
 | Ports Mappings                                | Vacío                                         |
 | Réplicas                                      | Una                                           |
 | Health check HTTP si lo configuras en Coolify | `GET /web-index.html` en el puerto `6768`     |
 
-4. En **Persistent Storage**, crea un volumen Docker llamado `orca-home` con destino `/home/node`. Debe permitir escritura al usuario del contenedor (UID y GID 1000). Guarda allí tus repositorios, por ejemplo en `/home/node/projects`. El mismo volumen conserva el perfil, las vinculaciones y las credenciales. Haz copias de seguridad privadas.
-5. Deja los comandos de construcción e inicio predeterminados. Desactiva los despliegues simultáneos o progresivos para evitar que dos procesos usen el mismo perfil. Si tu instalación intenta arrancar dos contenedores a la vez, detén el anterior antes de desplegar. Pulsa **Deploy**.
+4. Guarda la opción **Available during build** antes del primer despliegue. Coolify enviará `SOURCE_COMMIT` con el SHA de cada versión. Evita fijar un valor manual. Para construir fuera de Coolify desde la raíz del repositorio usa `docker build --build-arg SOURCE_COMMIT="$(git rev-parse HEAD)" -f config/docker/coolify/Dockerfile .`.
+5. En **Persistent Storage**, crea un volumen Docker llamado `orca-home` con destino `/home/node`. Debe permitir escritura al usuario del contenedor (UID y GID 1000). Guarda allí tus repositorios, por ejemplo en `/home/node/projects`. El mismo volumen conserva el perfil, las vinculaciones y las credenciales. Haz copias de seguridad privadas.
+6. Deja los comandos de construcción e inicio predeterminados. Desactiva los despliegues simultáneos o progresivos para evitar que dos procesos usen el mismo perfil. Si tu instalación intenta arrancar dos contenedores a la vez, detén el anterior antes de desplegar. Pulsa **Deploy**.
 
 La primera compilación descarga dependencias de Node y Rust. Requiere un servidor Linux x64 o ARM64 con salida a Internet. Antes de finalizar, la imagen inicia un perfil temporal, comprueba el HTML y genera un enlace de prueba. Ese perfil se elimina y el enlace no sirve para acceder a tu instancia.
 

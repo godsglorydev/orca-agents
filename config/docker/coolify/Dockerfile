@@ -11,6 +11,10 @@ WORKDIR /src
 COPY package.json ./
 RUN npm install -g "$(node -p "require('./package.json').packageManager.split('+')[0]")"
 COPY . .
+ARG SOURCE_COMMIT
+ENV ORCA_BUILD_SOURCE_COMMIT="$SOURCE_COMMIT"
+RUN node --input-type=module -e "import {resolveBuildSourceCommit} from './config/scripts/build-identity/build-source-commit.mjs'; resolveBuildSourceCommit()" || \
+    { echo 'Enable Advanced > Build > Source commit availability > Available during build in Coolify, or pass --build-arg SOURCE_COMMIT=<full SHA>.' >&2; exit 1; }
 RUN pnpm install --frozen-lockfile --ignore-scripts && pnpm rebuild bun && pnpm run build:packages
 RUN pnpm -C mobile install --frozen-lockfile && pnpm run build:mobile-web
 RUN pnpm run build:orcad && cp out/runtimes/node-*/bin/node /tmp/orca-node
