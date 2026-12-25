@@ -17,11 +17,13 @@ const SOUL_FILE = 'SOUL.md'
 /** SOUL.md editorial document card: Read preview by default, Edit saves on blur and close. */
 export function BotSoulEditor({
   file,
+  readAction,
   label,
   onOpenAsFile,
   defaultMode
 }: {
   file: BotHomeFile & { disk: string }
+  readAction?: React.ReactNode
   label: string
   onOpenAsFile?: () => void
   defaultMode?: 'read' | 'edit'
@@ -109,6 +111,7 @@ export function BotSoulEditor({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2.5">
+      {effectiveMode === 'read' && !dirty && saving === null ? readAction : null}
       {changedOnDisk ? (
         <BotFileChangedNotice
           fileName={SOUL_FILE}

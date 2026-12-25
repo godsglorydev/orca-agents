@@ -1,5 +1,6 @@
 // A bot's SOUL.md editor and MEMORY.md panel, read from its home on the computer that runs it.
 import { Loader2 } from 'lucide-react'
+import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import type { BotRef } from '@/lib/bot-hosts'
 import { Button } from '@/components/ui/button'
 import { useBotHostOffline } from '@/lib/bot-host-views'
@@ -7,6 +8,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useBotHostLabel } from '../../bots/use-bot-host-label'
 import { BotMemoryPanel } from './BotMemoryPanel'
 import { BotSoulEditor } from './BotSoulEditor'
+import { RepositorySoulSync } from './RepositorySoulSync'
 import type { BotHome } from './bot-home-files'
 import { type BotHomeFile, useBotHomeFile } from './use-bot-home-file'
 
@@ -57,10 +59,12 @@ function BotHomeFileBody({
 }
 
 export function BotSoulBody({
+  botId,
   home,
   onOpenAsFile,
   footer
 }: {
+  botId: string
   home: BotHome
   onOpenAsFile?: () => void
   /** Under the editor, such as Open as file. */
@@ -74,6 +78,11 @@ export function BotSoulBody({
         <>
           <BotSoulEditor
             file={file}
+            readAction={
+              isWebClientLocation() ? (
+                <RepositorySoulSync key={botId} botId={botId} home={home} file={file} />
+              ) : null
+            }
             label={t('settings.bots.soul', 'Soul')}
             onOpenAsFile={onOpenAsFile}
           />

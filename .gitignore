@@ -112,6 +112,11 @@ docs/**
 !docs/mobile-terminal-shortcut-bar.md
 !docs/connectors/
 !docs/connectors/**
+!docs/bots/
+!docs/bots/README.md
+!docs/bots/WORKFLOW.md
+!docs/bots/*/
+!docs/bots/*/SOUL.md
 
 .stably/*
 !.stably/docs/
