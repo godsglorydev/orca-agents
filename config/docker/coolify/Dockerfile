@@ -27,7 +27,7 @@ COPY --from=build /src/out/runtimes /opt/orca/runtimes
 COPY --from=build /src/out/web /opt/orca/web
 COPY docs/bots/ /opt/orca/docs/bots/
 COPY src/shared/bot-soul.ts /opt/orca/src/shared/
-COPY config/docker/coolify/sync-souls.mjs /opt/orca/config/docker/coolify/
+COPY config/docker/coolify/sync-souls.mjs config/docker/coolify/bot-models.mjs /opt/orca/config/docker/coolify/
 RUN runtime="/opt/orca/runtimes/node-$(cat /opt/orca/server/.runtime-node)/bin/node" \
     && test -x "$runtime" \
     && ln -s "$runtime" /usr/local/bin/orca-node \

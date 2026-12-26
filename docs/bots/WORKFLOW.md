@@ -81,18 +81,52 @@ Cada fecha tiene una tarea de Jira y una carpeta de campaña. En colaboraciones 
 - Una respuesta devuelve la tarea a la cola. El Orquestador la coloca según urgencia al terminar el turno activo. Si todo está bloqueado, presentar las decisiones pendientes juntas y esperar respuesta.
 - Al cierre diario registrar lo entregado en dev, publicaciones con enlaces, bloqueos, plazos en riesgo y primera tarea del día siguiente.
 
-**Ejemplo de pregunta al usuario**
+## Preguntas al usuario
 
-> En NovaHarvest estamos preparando el anuncio del viernes. El banner muestra una función que ya funciona en el servidor de pruebas, pero los jugadores todavía no pueden usarla. Podemos anunciarla como adelanto hoy o guardar la pieza para el lanzamiento y publicar hoy una guía del juego. Recomiendo la guía para evitar que los jugadores busquen una opción que aún no aparece. ¿Prefieres la guía o el adelanto? He guardado el banner y ambos textos para poder retomar la tarea.
+Cada pregunta debe poder responderse desde el propio mensaje. El usuario decide cuánto leer. El resumen breve de una entrega no limita la explicación de una decisión. En un seguimiento, recordar lo acordado, qué ha cambiado y qué sigue pendiente.
+
+1. **Decisión y recomendación.** Identificar proyecto y tarea por nombre, añadir la clave si existe y explicar en una frase qué se decide y qué opción se recomienda. Si falta información para recomendar, decir cuál.
+2. **Contexto.** Explicar el objetivo original, qué ocurre hoy, qué descubrió el equipo y por qué importa ahora. Mostrar con un ejemplo qué vería la persona afectada antes y después. Aclarar los términos técnicos al usarlos.
+3. **Alternativas.** Comparar opciones reales con los mismos criterios. Incluir beneficios, inconvenientes, riesgos, reversibilidad y efectos sobre plazos, coste y otras tareas cuando proceda. Explicar qué supone esperar. Distinguir resultados comprobados, estimaciones y supuestos. No inventar cifras ni alternativas.
+4. **Para profundizar.** Indicar qué aporta cada fuente y enlazar directamente el informe, comentario o evidencia original. Incluir en el mensaje cualquier detalle que pueda cambiar la decisión, incluso si contradice la recomendación.
+5. **Pregunta concreta.** Indicar qué se hará con cada respuesta y qué seguirá pendiente de autorización. Separar decisiones independientes. Para una aclaración sencilla basta un párrafo si cubre lo relevante.
+
+### Cómo conservar el análisis
+
+El autor guarda la explicación extensa en la tarea de Jira o actualiza la ficha existente. Si la decisión precede al cambio y Jira no está disponible, utiliza `informes-cambios/<clave-o-id-local>/decisiones/<tema>.md` en el almacenamiento persistente del proyecto. Registrar la referencia en la cola junto al punto de reanudación. Al resolver, anotar la decisión, el motivo y el siguiente paso en la misma fuente.
+
+Cada intermediario transmite el resumen y la referencia original. El Orquestador consulta los apartados necesarios y comprueba el destino antes de compartirlo. Si solo existe una ruta del VPS, identificar el equipo y la ruta absoluta, aclarar las limitaciones de acceso y dejar pendiente la sincronización con Jira. Si no se puede guardar, conservar la explicación en el hilo autorizado e informar del fallo. No exponer secretos ni crear enlaces públicos.
+
+### Ejemplo de pregunta al usuario
+
+> **NovaHarvest · Anuncio del viernes.** Recomiendo preparar la guía para hoy y reservar el banner para el lanzamiento.
+>
+> **Por qué te lo pregunto ahora.** Hoy tenemos un único turno de publicación. La función del banner ya funciona en el servidor de pruebas, pero un jugador que abra el juego hoy todavía no encontrará esa opción. Aún no tenemos una fecha de lanzamiento confirmada.
+>
+> **A. Guía.** Los jugadores podrán seguirla hoy. Retrasamos el adelanto, pero podremos aprovechar el banner cuando la función esté disponible.
+>
+> **B. Adelanto.** Podemos generar interés antes del lanzamiento. Tendríamos que indicar que la función sigue en pruebas y evitar prometer una fecha. La guía quedaría para otro turno.
+>
+> He guardado el banner y ambos textos para retomar la tarea. Si esperamos, el turno de hoy podría quedar sin publicación.
+>
+> **¿Preparo la guía (A) o adapto el banner como adelanto (B)?** Te presentaré la pieza elegida para que apruebes la publicación por separado.
+
+## Diseño de interfaces y arte para NFT
+
+El Orquestador da turno a UI & Design cuando el encargo requiere una decisión visual o recursos nuevos. Para mejorar una pantalla, el bot parte de la interfaz actual y entrega a Development una propuesta con referencias, componentes, estados y medidas. El PM compara la implementación con la propuesta y las especificaciones al cerrar la tarea.
+
+Para una colección de NFT, UI & Design prepara una muestra y las variantes previstas. Tras aprobar la dirección visual, genera y archiva los recursos. El PM valida que encajen en la colección. Si una pieza se usa en una campaña, Content Manager reutiliza el arte, prepara los textos y gestiona la aprobación dentro del turno editorial del día.
 
 ## De desarrollo a producción
+
+Development comprueba su implementación antes de subirla. QA verifica el comportamiento mediante pruebas y registra los resultados. El PM usa esas evidencias para contrastar la entrega con las especificaciones, la arquitectura y los flujos existentes. Si detecta una diferencia, la devuelve al Orquestador con un ejemplo concreto.
 
 | Momento | Responsable | Evidencia para avanzar |
 | --- | --- | --- |
 | Implementación | Development | Cambio sencillo, prueba propia del flujo y casos afectados, documentación de uso y revisión subida a dev |
 | Despliegue en dev | Infra & DevOps | Revisión desplegada, estado del servicio, registros y comprobación funcional |
 | Cobertura en dev | QA & Testing | Pruebas adaptadas o añadidas según el cambio, ejecución focalizada y riesgos pendientes |
-| Cierre en dev | PM | Criterios cumplidos, guía actualizada y tarea vinculada a la versión prevista |
+| Cierre en dev | PM | Cumplimiento de las especificaciones, encaje en la arquitectura y el producto, guía actualizada y versión prevista |
 | Preparación solicitada por el usuario | PM e Infra, por turnos | Alcance cerrado, candidato identificado, copia recuperable, ensayo de migración, tiempos y plan de reversión |
 | Antes de producción | QA & Testing | Regresión completa del candidato en entorno representativo, incluidos datos, compatibilidad y flujos críticos |
 | Decisión | Orquestador y usuario | Resumen de cambios, impacto, duración, riesgos, recuperación y autorización para esa versión y ventana |
@@ -119,7 +153,7 @@ Reutilizar en DrakoniHub la carpeta `Creative/Marketing/Campaigns/AAAA-MM-DD-jue
 
 ## Configuración propuesta en Orca
 
-- Instalar los [12 perfiles](README.md) en el mismo servidor. Dar acceso a Jira por proyecto mediante una integración autorizada disponible para los agentes del VPS. Comprobar lectura y escritura, acceso a repositorios, despliegues y métricas. Conectar un generador de imágenes a Content Manager y facilitarle el archivo de campañas y el publicador en el VPS.
+- Instalar los [13 perfiles](README.md) en el mismo servidor. Dar acceso a Jira por proyecto mediante una integración autorizada disponible para los agentes del VPS. Comprobar lectura y escritura, acceso a repositorios, despliegues y métricas. Conectar un generador de imágenes a UI & Design y Content Manager. Facilitar al primero los recursos visuales de los proyectos y al segundo el archivo de campañas y el publicador en el VPS.
 - Programar una única [automatización de Orca](../site/content/docs/bots/index.mdx) diaria del Orquestador en la zona horaria del usuario. El lunes comienza con la revisión semanal. El resto de los días recupera el plan. Cada devolución de turno o aprobación continúa el hilo. Usar la reasignación de Orca entre bots del mismo servidor cuando proceda.
 - Para impedir solapamientos incluso con dos activaciones simultáneas, el ejecutor debe reservar el turno de forma atómica y persistente. Hasta implementar ese control, mantener un solo despachador y verificar manualmente las reanudaciones. Los perfiles describen el protocolo y por sí solos no garantizan exclusión mutua.
 - Antes de activar envíos, ensayar con una pieza de prueba en vista previa, simular una aprobación pendiente y verificar que se recupera el siguiente encargo sin duplicar la publicación.
